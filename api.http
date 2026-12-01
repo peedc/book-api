@@ -1,0 +1,151 @@
+@baseUrl = http://localhost:3000/v1
+
+### Equipments: list with pagination
+GET {{baseUrl}}/equipments?page=1&limit=5
+
+### Equipments: filter by type and status together
+GET {{baseUrl}}/equipments?type=camera&status=available
+
+### Equipments: search by name (case-insensitive)
+GET {{baseUrl}}/equipments/search?q=canon
+
+### Equipments: get one
+GET {{baseUrl}}/equipments/1
+
+### Equipments: create
+POST {{baseUrl}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Logitech Webcam",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 200,
+  "year": 2566
+}
+
+### Equipments: update
+PATCH {{baseUrl}}/equipments/1
+Content-Type: application/json
+
+{
+  "status": "borrowed"
+}
+
+### Equipments: delete
+DELETE {{baseUrl}}/equipments/11
+
+### Equipments: invalid type (400)
+GET {{baseUrl}}/equipments?type=tablet
+
+### Equipments: invalid payload (400)
+POST {{baseUrl}}/equipments
+Content-Type: application/json
+
+{
+  "name": "",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 200,
+  "year": 2566
+}
+
+### Menus: list with pagination
+GET {{baseUrl}}/menus?page=1&limit=5
+
+### Menus: filter by shop and maximum price together
+GET {{baseUrl}}/menus?shop=ครัวป้าแดง&maxPrice=55
+
+### Menus: search name and shop (case-insensitive)
+GET {{baseUrl}}/menus/search?q=ครัว
+
+### Menus: get one
+GET {{baseUrl}}/menus/1
+
+### Menus: create
+POST {{baseUrl}}/menus
+Content-Type: application/json
+
+{
+  "name": "ข้าวไข่เจียว",
+  "shop": "ครัวคุณนิด",
+  "category": "rice",
+  "price": 45,
+  "spicyLevel": 0
+}
+
+### Menus: update
+PATCH {{baseUrl}}/menus/1
+Content-Type: application/json
+
+{
+  "price": 60
+}
+
+### Menus: delete
+DELETE {{baseUrl}}/menus/11
+
+### Menus: invalid maxPrice (400)
+GET {{baseUrl}}/menus?maxPrice=10.5
+
+### Menus: invalid payload (400)
+POST {{baseUrl}}/menus
+Content-Type: application/json
+
+{
+  "name": "อาหาร",
+  "shop": "ร้าน",
+  "category": "snack",
+  "price": 50,
+  "spicyLevel": 0
+}
+
+### Bookings: list with pagination
+GET {{baseUrl}}/bookings?page=1&limit=5
+
+### Bookings: filter by room and date together
+GET {{baseUrl}}/bookings?room=R301&date=2026-12-01
+
+### Bookings: search by booker (case-insensitive)
+GET {{baseUrl}}/bookings/search?q=ananda
+
+### Bookings: get one
+GET {{baseUrl}}/bookings/1
+
+### Bookings: create
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "Somchai",
+  "date": "2026-12-06",
+  "startHour": 10,
+  "hours": 2
+}
+
+### Bookings: update
+PATCH {{baseUrl}}/bookings/1
+Content-Type: application/json
+
+{
+  "startHour": 11
+}
+
+### Bookings: delete
+DELETE {{baseUrl}}/bookings/11
+
+### Bookings: invalid date (400)
+GET {{baseUrl}}/bookings?date=2026-02-30
+
+### Bookings: invalid startHour (400)
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "Somchai",
+  "date": "2026-12-06",
+  "startHour": 20,
+  "hours": 2
+}
