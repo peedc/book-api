@@ -1,38 +1,12 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { paginate } from '../common/pagination.js';
+import { zodValidationException } from '../common/pipes/zod-validation.pipe.js';
 import {
-  assertInteger,
-  assertOneOf,
-  assertOnlyFields,
-  assertRecord,
-  assertString,
-  paginate,
-} from '../common/pagination.js';
-import {
-  Equipment,
-  EquipmentStatus,
-  EquipmentType,
-  equipmentStatuses,
-  equipmentTypes,
-  equipments,
-} from './equipments.data.js';
-
-type EquipmentInput = Omit<Equipment, 'id'>;
-
-function validateInput(input: unknown, partial: true): Partial<EquipmentInput>;
-function validateInput(input: unknown, partial?: false): EquipmentInput;
-function validateInput(input: unknown, partial = false): Partial<EquipmentInput> {
-  assertRecord(input);
-  const fields = ['name', 'type', 'status', 'pricePerDay', 'year'] as const;
-  assertOnlyFields(input, fields, partial ? [] : fields);
-
-  if ('name' in input) assertString(input.name, 'name', 1, 120);
-  if ('type' in input) assertOneOf(input.type, 'type', equipmentTypes);
-  if ('status' in input) assertOneOf(input.status, 'status', equipmentStatuses);
-  if ('pricePerDay' in input) assertInteger(input.pricePerDay, 'pricePerDay', 0, 5000);
-  if ('year' in input) assertInteger(input.year, 'year', 2550, 2569);
-
-  return input as Partial<EquipmentInput>;
-}
+  CreateEquipmentSchema,
+  type CreateEquipmentDto,
+  type UpdateEquipmentDto,
+} from './equipments.schema.js';
+import { Equipment, EquipmentStatus, EquipmentType, equipments } from './equipments.data.js';
 
 @Injectable()
 export class EquipmentsService {
@@ -68,36 +42,29 @@ export class EquipmentsService {
     return equipment;
   }
 
-  create(input: unknown) {
-    const equipment: Equipment = { id: this.nextId++, ...validateInput(input) };
+  create(input: CreateEquipmentDto) {
+    const equipment: Equipment = { id: this.nextId++, ...input };
     this.items.push(equipment);
     return equipment;
   }
 
-  update(id: number, input: unknown) {
+  update(id: number, input: UpdateEquipmentDto) {
     const equipment = this.findOne(id);
-    Object.assign(equipment, validateInput(input, true));
+    const result = CreateEquipmentSchema.safeParse({
+      name: equipment.name,
+      type: equipment.type,
+      status: equipment.status,
+      pricePerDay: equipment.pricePerDay,
+      year: equipment.year,
+      ...input,
+    });
+    if (!result.success) throw zodValidationException(result.error);
+    Object.assign(equipment, result.data);
     return equipment;
   }
 
   remove(id: number) {
     const equipment = this.findOne(id);
     this.items.splice(this.items.indexOf(equipment), 1);
-  }
-
-  validateType(type?: string): EquipmentType | undefined {
-    if (type === undefined) return undefined;
-    if (!equipmentTypes.includes(type as EquipmentType)) {
-      throw new BadRequestException(`type ต้องเป็นหนึ่งใน ${equipmentTypes.join(', ')}`);
-    }
-    return type as EquipmentType;
-  }
-
-  validateStatus(status?: string): EquipmentStatus | undefined {
-    if (status === undefined) return undefined;
-    if (!equipmentStatuses.includes(status as EquipmentStatus)) {
-      throw new BadRequestException(`status ต้องเป็นหนึ่งใน ${equipmentStatuses.join(', ')}`);
-    }
-    return status as EquipmentStatus;
   }
 }

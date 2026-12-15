@@ -36,12 +36,62 @@ describe('AppController (e2e)', () => {
 
   it('/books/search (GET)', () => {
     return request(app.getHttpServer())
-      .get('/books/search?q=ธนกฤต')
+      .get('/v1/books/search?q=ธนกฤต')
       .expect(200)
       .expect(({ body }) => {
         expect(body.data.length).toBeGreaterThan(0);
         expect(body.data[0].author).toContain('ธนกฤต');
       });
+  });
+
+  it('/books/search rejects a missing query', () => {
+    return request(app.getHttpServer())
+      .get('/v1/books/search?q=')
+      .expect(400)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({
+          statusCode: 400,
+          message: 'ต้องระบุคำค้น q ใน Query String',
+        });
+      });
+  });
+
+  it('validates book creation data and strips extra fields', async () => {
+    const invalid = await request(app.getHttpServer())
+      .post('/v1/books')
+      .send({
+        title: '',
+        author: 'ผู้ทดสอบ',
+        category: 'unknown_cat',
+        price: 'แพงมาก',
+        year: -99,
+      })
+      .expect(400);
+
+    expect(invalid.body).toMatchObject({
+      statusCode: 400,
+      message: 'ข้อมูลที่ส่งมาไม่ถูกต้อง',
+    });
+    expect(invalid.body.errors.map((error: { field: string }) => error.field)).toEqual(
+      expect.arrayContaining(['title', 'category', 'price', 'year']),
+    );
+
+    const created = await request(app.getHttpServer())
+      .post('/v1/books')
+      .send({
+        id: 1,
+        title: 'หนังสือทดสอบ',
+        author: 'ผู้ทดสอบ',
+        category: 'programming',
+        price: 300,
+        year: 2567,
+        isVerified: true,
+      })
+      .expect(201);
+
+    expect(created.body.id).toBe(11);
+    expect(created.body).not.toHaveProperty('isVerified');
+    expect(created.body.title).toBe('หนังสือทดสอบ');
   });
 
   afterEach(async () => {

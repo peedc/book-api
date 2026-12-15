@@ -10,27 +10,39 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { parsePagination } from '../common/pagination.js';
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import { MenusService } from './menus.service.js';
+import {
+  CreateMenuSchema,
+  MenuQuerySchema,
+  SearchMenusSchema,
+  UpdateMenuSchema,
+  type CreateMenuDto,
+  type MenuQueryDto,
+  type SearchMenusDto,
+  type UpdateMenuDto,
+} from './menus.schema.js';
 
 @Controller({ path: 'menus', version: '1' })
 export class MenusController {
   constructor(private readonly menus: MenusService) {}
 
   @Get()
-  findAll(
-    @Query('shop') shop?: string,
-    @Query('maxPrice') maxPrice?: string,
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
-  ) {
-    const pagination = parsePagination(page, limit);
-    return this.menus.findAll(shop, this.menus.validateMaxPrice(maxPrice), pagination.page, pagination.limit);
+  findAll(@Query(new ZodValidationPipe(MenuQuerySchema)) query: MenuQueryDto) {
+    return this.menus.findAll(
+      query.category,
+      query.shop,
+      query.maxPrice,
+      query.page,
+      query.limit,
+    );
   }
 
   @Get('search')
-  search(@Query('q') query?: string) {
-    return this.menus.search(query ?? '');
+  search(
+    @Query(new ZodValidationPipe(SearchMenusSchema)) query: SearchMenusDto,
+  ) {
+    return this.menus.search(query.q);
   }
 
   @Get(':id')
@@ -39,12 +51,17 @@ export class MenusController {
   }
 
   @Post()
-  create(@Body() input: unknown) {
+  create(
+    @Body(new ZodValidationPipe(CreateMenuSchema)) input: CreateMenuDto,
+  ) {
     return this.menus.create(input);
   }
 
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() input: unknown) {
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body(new ZodValidationPipe(UpdateMenuSchema)) input: UpdateMenuDto,
+  ) {
     return this.menus.update(id, input);
   }
 

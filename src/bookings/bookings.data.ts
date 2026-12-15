@@ -17,7 +17,7 @@ export const bookings: Booking[] = [
   { id: 4, room: 'R402', bookedBy: 'Darika', date: '2026-12-02', startHour: 14, hours: 2 },
   { id: 5, room: 'R301', bookedBy: 'Ekkachai', date: '2026-12-03', startHour: 8, hours: 1 },
   { id: 6, room: 'R302', bookedBy: 'Fah', date: '2026-12-03', startHour: 15, hours: 2 },
-  { id: 7, room: 'R401', bookedBy: 'กมล', date: '2026-12-04', startHour: 11, hours: 4 },
+  { id: 7, room: 'R401', bookedBy: 'boom', date: '2026-12-04', startHour: 11, hours: 4 },
   { id: 8, room: 'R402', bookedBy: 'Hana', date: '2026-12-04', startHour: 16, hours: 1 },
   { id: 9, room: 'R301', bookedBy: 'Ittipon', date: '2026-12-05', startHour: 12, hours: 2 },
   { id: 10, room: 'R302', bookedBy: 'Jirapat', date: '2026-12-05', startHour: 18, hours: 1 },

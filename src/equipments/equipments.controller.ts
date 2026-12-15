@@ -10,8 +10,18 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { parsePagination } from '../common/pagination.js';
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import { EquipmentsService } from './equipments.service.js';
+import {
+  CreateEquipmentSchema,
+  EquipmentQuerySchema,
+  SearchEquipmentsSchema,
+  UpdateEquipmentSchema,
+  type CreateEquipmentDto,
+  type EquipmentQueryDto,
+  type SearchEquipmentsDto,
+  type UpdateEquipmentDto,
+} from './equipments.schema.js';
 
 @Controller({ path: 'equipments', version: '1' })
 export class EquipmentsController {
@@ -19,26 +29,23 @@ export class EquipmentsController {
 
   @Get()
   findAll(
-    @Query('type') type?: string,
-    @Query('status') status?: string,
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
+    @Query(new ZodValidationPipe(EquipmentQuerySchema))
+    query: EquipmentQueryDto,
   ) {
-    const pagination = parsePagination(page, limit);
     return this.equipments.findAll(
-      this.equipments.validateType(type),
-      this.equipments.validateStatus(status),
-      pagination.page,
-      pagination.limit,
+      query.type,
+      query.status,
+      query.page,
+      query.limit,
     );
   }
 
   @Get('search')
-  search(@Query('q') query?: string) {
-    if (query === undefined || query.trim() === '') {
-      return this.equipments.search('');
-    }
-    return this.equipments.search(query);
+  search(
+    @Query(new ZodValidationPipe(SearchEquipmentsSchema))
+    query: SearchEquipmentsDto,
+  ) {
+    return this.equipments.search(query.q);
   }
 
   @Get(':id')
@@ -47,12 +54,19 @@ export class EquipmentsController {
   }
 
   @Post()
-  create(@Body() input: unknown) {
+  create(
+    @Body(new ZodValidationPipe(CreateEquipmentSchema))
+    input: CreateEquipmentDto,
+  ) {
     return this.equipments.create(input);
   }
 
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() input: unknown) {
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body(new ZodValidationPipe(UpdateEquipmentSchema))
+    input: UpdateEquipmentDto,
+  ) {
     return this.equipments.update(id, input);
   }
 

@@ -1,40 +1,24 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import {
-  assertInteger,
-  assertOneOf,
-  assertOnlyFields,
-  assertRecord,
-  assertString,
-  paginate,
-} from '../common/pagination.js';
-import { Menu, menuCategories, menus } from './menus.data.js';
-
-type MenuInput = Omit<Menu, 'id'>;
-
-function validateInput(input: unknown, partial: true): Partial<MenuInput>;
-function validateInput(input: unknown, partial?: false): MenuInput;
-function validateInput(input: unknown, partial = false): Partial<MenuInput> {
-  assertRecord(input);
-  const fields = ['name', 'shop', 'category', 'price', 'spicyLevel'] as const;
-  assertOnlyFields(input, fields, partial ? [] : fields);
-
-  if ('name' in input) assertString(input.name, 'name', 1, 120);
-  if ('shop' in input) assertString(input.shop, 'shop', 1, 60);
-  if ('category' in input) assertOneOf(input.category, 'category', menuCategories);
-  if ('price' in input) assertInteger(input.price, 'price', 10, 500);
-  if ('spicyLevel' in input) assertInteger(input.spicyLevel, 'spicyLevel', 0, 5);
-
-  return input as Partial<MenuInput>;
-}
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { paginate } from '../common/pagination.js';
+import { zodValidationException } from '../common/pipes/zod-validation.pipe.js';
+import { CreateMenuSchema, type CreateMenuDto, type UpdateMenuDto } from './menus.schema.js';
+import { Menu, menus } from './menus.data.js';
 
 @Injectable()
 export class MenusService {
   private readonly items = menus.map((menu) => ({ ...menu }));
   private nextId = 11;
 
-  findAll(shop: string | undefined, maxPrice: number | undefined, page: number, limit: number) {
+  findAll(
+    category: Menu['category'] | undefined,
+    shop: string | undefined,
+    maxPrice: number | undefined,
+    page: number,
+    limit: number,
+  ) {
     const filtered = this.items.filter(
       (menu) =>
+        (category === undefined || menu.category === category) &&
         (shop === undefined || menu.shop === shop) &&
         (maxPrice === undefined || menu.price <= maxPrice),
     );
@@ -56,15 +40,24 @@ export class MenusService {
     return menu;
   }
 
-  create(input: unknown) {
-    const menu: Menu = { id: this.nextId++, ...validateInput(input) };
+  create(input: CreateMenuDto) {
+    const menu: Menu = { id: this.nextId++, ...input };
     this.items.push(menu);
     return menu;
   }
 
-  update(id: number, input: unknown) {
+  update(id: number, input: UpdateMenuDto) {
     const menu = this.findOne(id);
-    Object.assign(menu, validateInput(input, true));
+    const result = CreateMenuSchema.safeParse({
+      name: menu.name,
+      shop: menu.shop,
+      category: menu.category,
+      price: menu.price,
+      spicyLevel: menu.spicyLevel,
+      ...input,
+    });
+    if (!result.success) throw zodValidationException(result.error);
+    Object.assign(menu, result.data);
     return menu;
   }
 
@@ -72,17 +65,4 @@ export class MenusService {
     const menu = this.findOne(id);
     this.items.splice(this.items.indexOf(menu), 1);
   }
-
-  validateMaxPrice(maxPrice?: string) {
-    if (maxPrice === undefined) return undefined;
-    if (!/^\d+$/.test(maxPrice)) {
-      throw new BadRequestException('maxPrice ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป');
-    }
-    const parsedPrice = Number(maxPrice);
-    if (!Number.isSafeInteger(parsedPrice)) {
-      throw new BadRequestException('maxPrice ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป');
-    }
-    return parsedPrice;
-  }
-
 }

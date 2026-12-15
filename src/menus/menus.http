@@ -1,0 +1,87 @@
+@baseUrl = http://localhost:3000/v1
+
+### Menus: list with defaults
+GET {{baseUrl}}/menus
+
+### Menus: filter by category, shop, and maximum price
+GET {{baseUrl}}/menus?category=rice&shop=ครัวป้าแดง&maxPrice=55&page=1&limit=5
+
+### Menus: search
+GET {{baseUrl}}/menus/search?q=ครัว
+
+### Menus: get one
+GET {{baseUrl}}/menus/1
+
+### Menus: create
+POST {{baseUrl}}/menus
+Content-Type: application/json
+
+{
+  "name": "ข้าวไข่เจียว",
+  "shop": "ครัวคุณนิด",
+  "category": "rice",
+  "price": 45,
+  "spicyLevel": 0
+}
+
+### Menus: update
+PATCH {{baseUrl}}/menus/1
+Content-Type: application/json
+
+{
+  "price": 60
+}
+
+### Menus: delete newly created menu
+DELETE {{baseUrl}}/menus/11
+
+### Invalid: unsupported category (400)
+GET {{baseUrl}}/menus?category=snack
+
+### Invalid: non-integer maximum price (400)
+GET {{baseUrl}}/menus?maxPrice=10.5
+
+### Invalid: page below minimum (400)
+GET {{baseUrl}}/menus?page=0
+
+### Invalid: blank menu name (400)
+POST {{baseUrl}}/menus
+Content-Type: application/json
+
+{
+  "name": "   ",
+  "shop": "ร้านทดสอบ",
+  "category": "rice",
+  "price": 50,
+  "spicyLevel": 0
+}
+
+### Invalid: spicy drink (400)
+POST {{baseUrl}}/menus
+Content-Type: application/json
+
+{
+  "name": "ชาเผ็ด",
+  "shop": "ร้านทดสอบ",
+  "category": "drink",
+  "price": 35,
+  "spicyLevel": 1
+}
+
+### Invalid: empty patch (400)
+PATCH {{baseUrl}}/menus/1
+Content-Type: application/json
+
+{}
+
+### Invalid: id in patch body (400)
+PATCH {{baseUrl}}/menus/1
+Content-Type: application/json
+
+{
+  "id": 99,
+  "price": 60
+}
+
+### Invalid: empty search query (400)
+GET {{baseUrl}}/menus/search?q=

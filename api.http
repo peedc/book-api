@@ -1,5 +1,8 @@
 @baseUrl = http://localhost:3000/v1
 
+### Books: search without query (400)
+GET {{baseUrl}}/books/search?q=
+
 ### Equipments: list with pagination
 GET {{baseUrl}}/equipments?page=1&limit=5
 
@@ -8,6 +11,9 @@ GET {{baseUrl}}/equipments?type=camera&status=available
 
 ### Equipments: search by name (case-insensitive)
 GET {{baseUrl}}/equipments/search?q=canon
+
+### Equipments: search without query (400)
+GET {{baseUrl}}/equipments/search?q=
 
 ### Equipments: get one
 GET {{baseUrl}}/equipments/1
@@ -38,6 +44,9 @@ DELETE {{baseUrl}}/equipments/11
 ### Equipments: invalid type (400)
 GET {{baseUrl}}/equipments?type=tablet
 
+### Equipments: invalid page (400)
+GET {{baseUrl}}/equipments?page=0
+
 ### Equipments: invalid payload (400)
 POST {{baseUrl}}/equipments
 Content-Type: application/json
@@ -50,14 +59,47 @@ Content-Type: application/json
   "year": 2566
 }
 
+### Equipments: repair item cannot have a rental price (400)
+POST {{baseUrl}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Test Laptop",
+  "type": "laptop",
+  "status": "repair",
+  "pricePerDay": 100,
+  "year": 2566
+}
+
+### Equipments: reject empty patch (400)
+PATCH {{baseUrl}}/equipments/1
+Content-Type: application/json
+
+{}
+
+### Equipments: reject id in patch body (400)
+PATCH {{baseUrl}}/equipments/1
+Content-Type: application/json
+
+{
+  "id": 99,
+  "status": "borrowed"
+}
+
 ### Menus: list with pagination
 GET {{baseUrl}}/menus?page=1&limit=5
 
 ### Menus: filter by shop and maximum price together
 GET {{baseUrl}}/menus?shop=ครัวป้าแดง&maxPrice=55
 
+### Menus: filter by category
+GET {{baseUrl}}/menus?category=rice&page=1&limit=5
+
 ### Menus: search name and shop (case-insensitive)
 GET {{baseUrl}}/menus/search?q=ครัว
+
+### Menus: search without query (400)
+GET {{baseUrl}}/menus/search?q=
 
 ### Menus: get one
 GET {{baseUrl}}/menus/1
@@ -88,6 +130,12 @@ DELETE {{baseUrl}}/menus/11
 ### Menus: invalid maxPrice (400)
 GET {{baseUrl}}/menus?maxPrice=10.5
 
+### Menus: invalid category (400)
+GET {{baseUrl}}/menus?category=snack
+
+### Menus: invalid page (400)
+GET {{baseUrl}}/menus?page=0
+
 ### Menus: invalid payload (400)
 POST {{baseUrl}}/menus
 Content-Type: application/json
@@ -100,6 +148,41 @@ Content-Type: application/json
   "spicyLevel": 0
 }
 
+### Menus: invalid spicy level for a drink (400)
+POST {{baseUrl}}/menus
+Content-Type: application/json
+
+{
+  "name": "ชาเผ็ด",
+  "shop": "ร้านทดสอบ",
+  "category": "drink",
+  "price": 35,
+  "spicyLevel": 1
+}
+
+### Menus: reject empty patch (400)
+PATCH {{baseUrl}}/menus/1
+Content-Type: application/json
+
+{}
+
+### Menus: reject id in patch body (400)
+PATCH {{baseUrl}}/menus/1
+Content-Type: application/json
+
+{
+  "id": 99,
+  "price": 60
+}
+
+### Menus: reject patch making a drink spicy (400)
+PATCH {{baseUrl}}/menus/1
+Content-Type: application/json
+
+{
+  "category": "drink"
+}
+
 ### Bookings: list with pagination
 GET {{baseUrl}}/bookings?page=1&limit=5
 
@@ -108,6 +191,9 @@ GET {{baseUrl}}/bookings?room=R301&date=2026-12-01
 
 ### Bookings: search by booker (case-insensitive)
 GET {{baseUrl}}/bookings/search?q=ananda
+
+### Bookings: search without query (400)
+GET {{baseUrl}}/bookings/search?q=
 
 ### Bookings: get one
 GET {{baseUrl}}/bookings/1
@@ -138,6 +224,9 @@ DELETE {{baseUrl}}/bookings/11
 ### Bookings: invalid date (400)
 GET {{baseUrl}}/bookings?date=2026-02-30
 
+### Bookings: invalid room (400)
+GET {{baseUrl}}/bookings?room=R999
+
 ### Bookings: invalid startHour (400)
 POST {{baseUrl}}/bookings
 Content-Type: application/json
@@ -148,4 +237,31 @@ Content-Type: application/json
   "date": "2026-12-06",
   "startHour": 20,
   "hours": 2
+}
+
+### Bookings: end time exceeds 20:00 (400)
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "Somchai",
+  "date": "2026-12-06",
+  "startHour": 18,
+  "hours": 3
+}
+
+### Bookings: reject empty patch (400)
+PATCH {{baseUrl}}/bookings/1
+Content-Type: application/json
+
+{}
+
+### Bookings: reject id in patch body (400)
+PATCH {{baseUrl}}/bookings/1
+Content-Type: application/json
+
+{
+  "id": 99,
+  "hours": 1
 }

@@ -1,0 +1,87 @@
+@baseUrl = http://localhost:3000/v1
+
+### Equipments: list with defaults
+GET {{baseUrl}}/equipments
+
+### Equipments: filter by type and status
+GET {{baseUrl}}/equipments?type=camera&status=available&page=1&limit=5
+
+### Equipments: search
+GET {{baseUrl}}/equipments/search?q=canon
+
+### Equipments: get one
+GET {{baseUrl}}/equipments/1
+
+### Equipments: create
+POST {{baseUrl}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Logitech Webcam",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 200,
+  "year": 2566
+}
+
+### Equipments: update
+PATCH {{baseUrl}}/equipments/1
+Content-Type: application/json
+
+{
+  "status": "borrowed"
+}
+
+### Equipments: delete newly created equipment
+DELETE {{baseUrl}}/equipments/11
+
+### Invalid: unsupported equipment type (400)
+GET {{baseUrl}}/equipments?type=tablet
+
+### Invalid: page below minimum (400)
+GET {{baseUrl}}/equipments?page=0
+
+### Invalid: limit above maximum (400)
+GET {{baseUrl}}/equipments?limit=51
+
+### Invalid: blank equipment name (400)
+POST {{baseUrl}}/equipments
+Content-Type: application/json
+
+{
+  "name": "   ",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 200,
+  "year": 2566
+}
+
+### Invalid: repair equipment with a rental price (400)
+POST {{baseUrl}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Test Laptop",
+  "type": "laptop",
+  "status": "repair",
+  "pricePerDay": 100,
+  "year": 2566
+}
+
+### Invalid: empty patch (400)
+PATCH {{baseUrl}}/equipments/1
+Content-Type: application/json
+
+{}
+
+### Invalid: id in patch body (400)
+PATCH {{baseUrl}}/equipments/1
+Content-Type: application/json
+
+{
+  "id": 99,
+  "status": "borrowed"
+}
+
+### Invalid: empty search query (400)
+GET {{baseUrl}}/equipments/search?q=

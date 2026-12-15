@@ -10,8 +10,18 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { parsePagination } from '../common/pagination.js';
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import { BookingsService } from './bookings.service.js';
+import {
+  BookingQuerySchema,
+  CreateBookingSchema,
+  SearchBookingsSchema,
+  UpdateBookingSchema,
+  type BookingQueryDto,
+  type CreateBookingDto,
+  type SearchBookingsDto,
+  type UpdateBookingDto,
+} from './bookings.schema.js';
 
 @Controller({ path: 'bookings', version: '1' })
 export class BookingsController {
@@ -19,23 +29,21 @@ export class BookingsController {
 
   @Get()
   findAll(
-    @Query('room') room?: string,
-    @Query('date') date?: string,
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
+    @Query(new ZodValidationPipe(BookingQuerySchema)) query: BookingQueryDto,
   ) {
-    const pagination = parsePagination(page, limit);
     return this.bookings.findAll(
-      this.bookings.validateRoom(room),
-      this.bookings.validateDate(date),
-      pagination.page,
-      pagination.limit,
+      query.room,
+      query.date,
+      query.page,
+      query.limit,
     );
   }
 
   @Get('search')
-  search(@Query('q') query?: string) {
-    return this.bookings.search(query ?? '');
+  search(
+    @Query(new ZodValidationPipe(SearchBookingsSchema)) query: SearchBookingsDto,
+  ) {
+    return this.bookings.search(query.q);
   }
 
   @Get(':id')
@@ -44,12 +52,15 @@ export class BookingsController {
   }
 
   @Post()
-  create(@Body() input: unknown) {
+  create(@Body(new ZodValidationPipe(CreateBookingSchema)) input: CreateBookingDto) {
     return this.bookings.create(input);
   }
 
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() input: unknown) {
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body(new ZodValidationPipe(UpdateBookingSchema)) input: UpdateBookingDto,
+  ) {
     return this.bookings.update(id, input);
   }
 
