@@ -116,7 +116,7 @@ describe('Versioned resource APIs (e2e)', () => {
     expect(categoryResponse.body.data).toHaveLength(3);
 
     const error = await request(app.getHttpServer())
-      .get('/v1/menus?maxPrice=10.5')
+      .get('/v1/menus?maxPrice=10.555')
       .expect(400);
     expect(error.body).toMatchObject({
       statusCode: 400,
@@ -235,13 +235,15 @@ describe('Versioned resource APIs (e2e)', () => {
   });
 
   it('creates, patches, reads, and deletes a menu', async () => {
+    const sku = `E2E-${Date.now()}`;
     const created = await request(app.getHttpServer())
       .post('/v1/menus')
       .send({
         name: ' ข้าวไข่เจียว ',
         shop: ' ครัวทดสอบ ',
+        sku,
         category: 'rice',
-        price: 40,
+        price: 40.25,
         spicyLevel: 0,
       })
       .expect(201)
@@ -253,9 +255,9 @@ describe('Versioned resource APIs (e2e)', () => {
 
     await request(app.getHttpServer())
       .patch(`/v1/menus/${id}`)
-      .send({ price: 45 })
+      .send({ price: 45.75 })
       .expect(200)
-      .expect(({ body }) => expect(body.price).toBe(45));
+      .expect(({ body }) => expect(body.price).toBe(45.75));
 
     await request(app.getHttpServer()).get(`/v1/menus/${id}`).expect(200);
     await request(app.getHttpServer()).delete(`/v1/menus/${id}`).expect(204);
@@ -268,6 +270,7 @@ describe('Versioned resource APIs (e2e)', () => {
       .send({
         name: 'ชาไทย',
         shop: 'ร้านทดสอบ',
+        sku: `S${Date.now()}`,
         category: 'drink',
         price: 35,
         spicyLevel: 1,
@@ -287,6 +290,7 @@ describe('Versioned resource APIs (e2e)', () => {
         id: 99,
         name: 'ข้าวผัด',
         shop: 'ร้านทดสอบ',
+        sku: `I${Date.now()}`,
         category: 'rice',
         price: 50,
         spicyLevel: 0,
@@ -316,6 +320,36 @@ describe('Versioned resource APIs (e2e)', () => {
       statusCode: 400,
       message: expect.any(String),
       errors: expect.any(Array),
+    });
+  });
+
+  it('returns 409 for a duplicate SKU and 404 when updating a missing menu', async () => {
+    const duplicate = await request(app.getHttpServer())
+      .post('/v1/menus')
+      .send({
+        name: 'รายการ SKU ซ้ำ',
+        shop: 'ร้านทดสอบ',
+        sku: 'MENU-0000000001',
+        category: 'rice',
+        price: 50,
+        spicyLevel: 0,
+      })
+      .expect(409);
+    expect(duplicate.body).toMatchObject({
+      statusCode: 409,
+      message: expect.any(String),
+      errors: expect.arrayContaining([
+        expect.objectContaining({ field: 'sku', message: expect.any(String) }),
+      ]),
+    });
+
+    const missing = await request(app.getHttpServer())
+      .patch('/v1/menus/2147483647')
+      .send({ name: 'ไม่มีรายการนี้' })
+      .expect(404);
+    expect(missing.body).toMatchObject({
+      statusCode: 404,
+      message: expect.any(String),
     });
   });
 

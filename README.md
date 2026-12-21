@@ -27,12 +27,25 @@
 
 ## Versioned resource APIs
 
-The in-memory resources `equipments`, `menus`, and `bookings` each provide
-versioned list, search, detail, create, update, and delete endpoints under
-`/v1`. List endpoints support pagination and the resource-specific filters.
-The initial ten records for each resource are in its `*.data.ts` file.
+The `books`, `menus`, `equipments`, and `bookings` resources provide versioned
+list, search, detail, create, update, and delete endpoints under `/v1`.
+Books and Menus use MySQL through Prisma. List endpoints support pagination
+and the resource-specific filters.
 
 Use [api.http](./api.http) to exercise every route, including invalid requests.
+The Menus API contract is also available in [menus.http](./src/menus/menus.http).
+
+### MySQL database
+
+Set `DATABASE_URL` to a MySQL database using `utf8mb4`, then apply the checked-in
+migrations and seed the ten fixed-ID book and menu records:
+
+```bash
+npx prisma migrate deploy --config prisma7.config.ts
+npx prisma db seed --config prisma7.config.ts
+```
+
+The seed uses upsert by `id`, so rerunning it does not duplicate records.
 
 ## Project setup
 

@@ -10,7 +10,7 @@ import type {
   CreateBookDto,
   QueryBooksDto,
   UpdateBookDto,
-} from '../schemas/book.schema.js';
+} from './schemas/book.schema.js';
 
 @Injectable()
 export class BooksService {
@@ -21,12 +21,14 @@ export class BooksService {
     return this.prisma.$transaction(async (tx) => {
       const total = await tx.book.count({ where });
       const totalPages = Math.ceil(total / limit);
-      const data = page > totalPages ? [] : await tx.book.findMany({
-        where,
-        skip: (page - 1) * limit,
-        take: limit,
-        orderBy: { id: 'asc' },
-      });
+      const data = page > totalPages
+        ? []
+        : await tx.book.findMany({
+            where,
+            skip: (page - 1) * limit,
+            take: limit,
+            orderBy: { id: 'asc' },
+          });
       return {
         data: data.map((book) => this.toResponse(book)),
         meta: { page, limit, total, totalPages },
@@ -37,8 +39,7 @@ export class BooksService {
   async search(keyword: string) {
     const needle = keyword.toLowerCase();
     const rows = await this.prisma.$queryRaw<PrismaBook[]>`
-      SELECT id, title, author, category,
-        price, year, isbn, stock, createdAt
+      SELECT id, title, author, category, price, year, isbn, stock, createdAt
       FROM books
       WHERE LOCATE(
         CAST(${needle} AS BINARY),
@@ -54,7 +55,7 @@ export class BooksService {
     if (!book) throw new NotFoundException(`ไม่พบหนังสือรหัส ${id}`);
     return this.toResponse(book);
   }
- 
+
   async create(data: CreateBookDto) {
     try {
       const book = await this.prisma.book.create({ data });

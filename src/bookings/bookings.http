@@ -10,7 +10,7 @@ GET {{baseUrl}}/bookings?room=R301&date=2026-12-01&page=1&limit=5
 GET {{baseUrl}}/bookings/search?q=ananda
 
 ### Bookings: get one
-GET {{baseUrl}}/bookings/1
+GET {{baseUrl}}/bookings/2  
 
 ### Bookings: create
 POST {{baseUrl}}/bookings

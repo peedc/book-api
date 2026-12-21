@@ -111,8 +111,9 @@ Content-Type: application/json
 {
   "name": "ข้าวไข่เจียว",
   "shop": "ครัวคุณนิด",
+  "sku": "MENU-API-001",
   "category": "rice",
-  "price": 45,
+  "price": 45.25,
   "spicyLevel": 0
 }
 
@@ -127,11 +128,11 @@ Content-Type: application/json
 ### Menus: delete
 DELETE {{baseUrl}}/menus/11
 
-### Menus: invalid maxPrice (400)
-GET {{baseUrl}}/menus?maxPrice=10.5
+### Menus: invalid maxPrice precision (400)
+GET {{baseUrl}}/menus?maxPrice=10.555
 
-### Menus: invalid category (400)
-GET {{baseUrl}}/menus?category=snack
+### Menus: category exceeds maximum length (400)
+GET {{baseUrl}}/menus?category=abcdefghijklmnopqrstuvwxyz12345
 
 ### Menus: invalid page (400)
 GET {{baseUrl}}/menus?page=0
@@ -143,7 +144,8 @@ Content-Type: application/json
 {
   "name": "อาหาร",
   "shop": "ร้าน",
-  "category": "snack",
+  "sku": "MENU-API-INVALID",
+  "category": "rice",
   "price": 50,
   "spicyLevel": 0
 }
@@ -155,6 +157,7 @@ Content-Type: application/json
 {
   "name": "ชาเผ็ด",
   "shop": "ร้านทดสอบ",
+  "sku": "MENU-API-SPICY",
   "category": "drink",
   "price": 35,
   "spicyLevel": 1

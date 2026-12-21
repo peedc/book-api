@@ -10,22 +10,24 @@ GET {{baseUrl}}/menus?category=rice&shop=ครัวป้าแดง&maxPrice
 GET {{baseUrl}}/menus/search?q=ครัว
 
 ### Menus: get one
-GET {{baseUrl}}/menus/1
+GET {{baseUrl}}/menus/4
 
 ### Menus: create
+# @name createMenu
 POST {{baseUrl}}/menus
 Content-Type: application/json
 
 {
   "name": "ข้าวไข่เจียว",
   "shop": "ครัวคุณนิด",
+  "sku": "MENU-HTTP-NEW",
   "category": "rice",
-  "price": 45,
+  "price": 45.50,
   "spicyLevel": 0
 }
 
 ### Menus: update
-PATCH {{baseUrl}}/menus/1
+PATCH {{baseUrl}}/menus/{{createMenu.response.body.$.id}}
 Content-Type: application/json
 
 {
@@ -33,13 +35,13 @@ Content-Type: application/json
 }
 
 ### Menus: delete newly created menu
-DELETE {{baseUrl}}/menus/11
+DELETE {{baseUrl}}/menus/{{createMenu.response.body.$.id}}
 
-### Invalid: unsupported category (400)
-GET {{baseUrl}}/menus?category=snack
+### Invalid: category exceeds 30 characters (400)
+GET {{baseUrl}}/menus?category=abcdefghijklmnopqrstuvwxyz12345
 
-### Invalid: non-integer maximum price (400)
-GET {{baseUrl}}/menus?maxPrice=10.5
+### Invalid: maximum price has more than two decimal places (400)
+GET {{baseUrl}}/menus?maxPrice=10.555
 
 ### Invalid: page below minimum (400)
 GET {{baseUrl}}/menus?page=0
@@ -51,6 +53,7 @@ Content-Type: application/json
 {
   "name": "   ",
   "shop": "ร้านทดสอบ",
+  "sku": "MENU-HTTP-INVALID-NAME",
   "category": "rice",
   "price": 50,
   "spicyLevel": 0
@@ -63,6 +66,7 @@ Content-Type: application/json
 {
   "name": "ชาเผ็ด",
   "shop": "ร้านทดสอบ",
+  "sku": "MENU-HTTP-INVALID-SPICY",
   "category": "drink",
   "price": 35,
   "spicyLevel": 1
@@ -85,3 +89,37 @@ Content-Type: application/json
 
 ### Invalid: empty search query (400)
 GET {{baseUrl}}/menus/search?q=
+
+### Invalid: duplicate SKU (409)
+POST {{baseUrl}}/menus
+Content-Type: application/json
+
+{
+  "name": "เมนู SKU ซ้ำ",
+  "shop": "ร้านทดสอบ",
+  "sku": "MENU-0000000001",
+  "category": "rice",
+  "price": 50,
+  "spicyLevel": 0
+}
+
+### Invalid: update missing menu (404)
+PATCH {{baseUrl}}/menus/2147483647
+Content-Type: application/json
+
+{
+  "name": "ไม่มีรายการนี้"
+}
+
+### Invalid: negative price (400)
+POST {{baseUrl}}/menus
+Content-Type: application/json
+
+{
+  "name": "ราคาไม่ถูกต้อง",
+  "shop": "ร้านทดสอบ",
+  "sku": "MENU-HTTP-INVALID-PRICE",
+  "category": "rice",
+  "price": -0.01,
+  "spicyLevel": 0
+}

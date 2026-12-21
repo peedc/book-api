@@ -10,7 +10,7 @@ GET {{baseUrl}}/equipments?type=camera&status=available&page=1&limit=5
 GET {{baseUrl}}/equipments/search?q=canon
 
 ### Equipments: get one
-GET {{baseUrl}}/equipments/1
+GET {{baseUrl}}/equipments/12
 
 ### Equipments: create
 POST {{baseUrl}}/equipments

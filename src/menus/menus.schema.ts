@@ -1,11 +1,16 @@
 import { z } from 'zod';
-import { menuCategories } from './menus.data.js';
 
 const MenuFieldsSchema = z.strictObject({
   name: z.string().trim().min(1).max(120),
   shop: z.string().trim().min(1).max(60),
-  category: z.enum(menuCategories),
-  price: z.number().int().min(10).max(500),
+  sku: z.string().trim().min(1).max(20),
+  category: z.string().trim().min(1).max(30),
+  price: z.number()
+    .min(0, 'price ต้องไม่ติดลบ')
+    .refine(
+      (price) => Number(price.toFixed(2)) === price,
+      'price ต้องมีทศนิยมไม่เกิน 2 ตำแหน่ง',
+    ),
   spicyLevel: z.number().int().min(0).max(5),
 });
 
@@ -38,10 +43,16 @@ const QueryIntegerSchema = z
   .transform(Number)
   .pipe(z.number().int());
 
+const QueryPriceSchema = z
+  .string()
+  .regex(/^\d+(?:\.\d{1,2})?$/, 'price ต้องเป็นจำนวนเงินที่มีทศนิยมไม่เกิน 2 ตำแหน่ง')
+  .transform(Number)
+  .pipe(z.number().min(0));
+
 export const MenuQuerySchema = z.strictObject({
-  category: z.enum(menuCategories).optional(),
+  category: z.string().trim().min(1).max(30).optional(),
   shop: z.string().trim().min(1).max(60).optional(),
-  maxPrice: QueryIntegerSchema.pipe(z.number().min(0)).optional(),
+  maxPrice: QueryPriceSchema.optional(),
   page: QueryIntegerSchema.pipe(z.number().min(1)).default(1),
   limit: QueryIntegerSchema.pipe(z.number().min(1).max(50)).default(10),
 });

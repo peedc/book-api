@@ -51,6 +51,7 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
+  Menu: 'Menu',
   Book: 'Book'
 } as const
 
@@ -70,6 +71,19 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
+export const MenuScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  shop: 'shop',
+  category: 'category',
+  price: 'price',
+  spicyLevel: 'spicyLevel',
+  sku: 'sku'
+} as const
+
+export type MenuScalarFieldEnum = (typeof MenuScalarFieldEnum)[keyof typeof MenuScalarFieldEnum]
+
+
 export const BookScalarFieldEnum = {
   id: 'id',
   title: 'title',
@@ -77,6 +91,8 @@ export const BookScalarFieldEnum = {
   category: 'category',
   price: 'price',
   year: 'year',
+  isbn: 'isbn',
+  stock: 'stock',
   createdAt: 'createdAt'
 } as const
 
@@ -91,10 +107,29 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const MenuOrderByRelevanceFieldEnum = {
+  name: 'name',
+  shop: 'shop',
+  category: 'category',
+  sku: 'sku'
+} as const
+
+export type MenuOrderByRelevanceFieldEnum = (typeof MenuOrderByRelevanceFieldEnum)[keyof typeof MenuOrderByRelevanceFieldEnum]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
 export const BookOrderByRelevanceFieldEnum = {
   title: 'title',
   author: 'author',
-  category: 'category'
+  category: 'category',
+  isbn: 'isbn'
 } as const
 
 export type BookOrderByRelevanceFieldEnum = (typeof BookOrderByRelevanceFieldEnum)[keyof typeof BookOrderByRelevanceFieldEnum]

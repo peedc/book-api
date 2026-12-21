@@ -56,6 +56,21 @@ describe('AppController (e2e)', () => {
       });
   });
 
+  it('validates book route ids with the Zod schema', async () => {
+    for (const id of ['not-an-integer', '2147483648']) {
+      const response = await request(app.getHttpServer())
+        .get(`/v1/books/${id}`)
+        .expect(400);
+
+      expect(response.body).toMatchObject({
+        statusCode: 400,
+        errors: expect.arrayContaining([
+          expect.objectContaining({ field: 'id' }),
+        ]),
+      });
+    }
+  });
+
   it('validates book creation data and strips extra fields', async () => {
     const invalid = await request(app.getHttpServer())
       .post('/v1/books')
@@ -89,9 +104,12 @@ describe('AppController (e2e)', () => {
       })
       .expect(201);
 
-    expect(created.body.id).toBe(11);
+    expect(created.body.id).toBeGreaterThan(10);
     expect(created.body).not.toHaveProperty('isVerified');
     expect(created.body.title).toBe('หนังสือทดสอบ');
+    await request(app.getHttpServer())
+      .delete(`/v1/books/${created.body.id}`)
+      .expect(204);
   });
 
   afterEach(async () => {
